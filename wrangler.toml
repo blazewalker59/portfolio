@@ -1,0 +1,14 @@
+# Cloudflare Workers static assets — no Worker script needed.
+# Deploy with: bun run ship   (ci, then `wrangler deploy` of the tested dist/, then smoke)
+name = "blaze-red"
+compatibility_date = "2026-12-01"
+
+# Custom domains: Wrangler creates the DNS records on the blaze.red zone.
+routes = [
+  { pattern = "blaze.red", custom_domain = true },
+  { pattern = "www.blaze.red", custom_domain = true },
+]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
