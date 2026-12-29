@@ -239,16 +239,25 @@ const jobs: Record<string, () => Promise<void>> = {
     await m.screenshot({ path: `${outDir}/fallback-nojs-mobile.png` });
     await ctx.close();
   },
+  // The share picture: every island, no controls or labels, and the wordmark large enough to
+  // read in a small message preview. Copy it to public/ under a new name (see index.html).
   async og() {
     const page = await browser.newPage({
       viewport: { width: 1200, height: 630 },
       deviceScaleFactor: 1,
     });
     await open(page, "?q=high&mood=day");
-    await page.addStyleTag({ content: ".chart,.controls,.hint{display:none!important}" });
-    await page.evaluate(() => (window as any).__blaze.world.rig.zoomBy(1.12));
-    await settle(page, 2500);
-    await page.screenshot({ path: `${outDir}/og.jpg`, type: "jpeg", quality: 85 });
+    await page.addStyleTag({
+      content: `.chart,.controls,.hint,.labels{display:none!important}
+        .brand{left:36px!important;top:26px!important;transform:scale(2.25);transform-origin:0 0}`,
+    });
+    await page.evaluate(() => {
+      const { world } = (window as any).__blaze;
+      world.volcano.setAuto(false);
+      world.rig.focus(world.rig.camera.position.clone().set(0, 0, 0), 1.18, { x: 72, y: 27 });
+    });
+    await settle(page, 6000);
+    await page.screenshot({ path: `${outDir}/og.jpg`, type: "jpeg", quality: 88 });
     await page.close();
   },
 };
